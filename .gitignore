@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+*.log
+storage/**
+!storage/.gitkeep
+backend/storage/**
+!backend/storage/.gitkeep
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+uploads/
+backups/
