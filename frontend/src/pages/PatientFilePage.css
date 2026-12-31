@@ -1,0 +1,357 @@
+/* ================================================================== */
+/*  Écran — Dossier patient                                            */
+/* ================================================================== */
+
+/* --- Retour --- */
+.patfile__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-bottom: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: color 0.15s;
+}
+
+.patfile__back:hover {
+  color: var(--blue);
+}
+
+/* --- En-tête --- */
+.patfile__hero {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.patfile__hero-main {
+  min-width: 0;
+}
+
+.patfile__name {
+  font-size: clamp(30px, 3.4vw, 44px);
+}
+
+.patfile__meta {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+
+.patfile__actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.patfile__allergy {
+  margin-bottom: 22px;
+}
+
+/* --- Bandeau d'indicateurs --- */
+.patfile__kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 24px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 22px 26px;
+  border-left: 1px solid var(--line);
+}
+
+.kpi:first-child {
+  border-left: 0;
+}
+
+.kpi__label {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.kpi__value {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.kpi__value--coral {
+  color: var(--coral);
+}
+
+.patfile__encaisser {
+  align-self: flex-start;
+}
+
+/* --- Onglets --- */
+.patfile__tabs {
+  margin-bottom: 24px;
+}
+
+/* --- Résumé --- */
+.patfile__summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+/* --- Historique --- */
+.patfile__hist {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.patfile__consult-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.patfile__date {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--blue);
+}
+
+.patfile__diag {
+  margin: 12px 0 0;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+.patfile__actes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.patfile__notes {
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Carte d'historique cliquable : ouvre le compte rendu complet. */
+.patfile__hist-card {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.patfile__hist-card:hover {
+  border-color: var(--blue);
+  box-shadow: 0 18px 34px -26px rgba(47, 91, 255, 0.9);
+  transform: translateY(-1px);
+}
+
+.patfile__hist-media {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.patfile__hist-open {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+/* --- Compte rendu (modale) --- */
+.patfile__note-block + .patfile__note-block {
+  margin-top: 20px;
+}
+
+.patfile__note-block .eyebrow {
+  margin-bottom: 8px;
+}
+
+.patfile__note-text {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.patfile__vitals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 22px;
+}
+
+.patfile__media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.patfile__media {
+  margin: 0;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--soft);
+}
+
+.patfile__media img,
+.patfile__media video {
+  display: block;
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  background: #000;
+}
+
+.patfile__media figcaption {
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Documents / Facturation --- */
+.patfile__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.patfile__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.patfile__row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.patfile__row-ic {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--blue-50);
+  color: var(--blue-700);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.patfile__row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.patfile__row-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.patfile__row-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.patfile__amounts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.patfile__amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.patfile__rest {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Responsive --- */
+@media (max-width: 1120px) {
+  .patfile__kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .kpi {
+    border-top: 1px solid var(--line);
+  }
+
+  .kpi:nth-child(-n + 2) {
+    border-top: 0;
+  }
+
+  .kpi:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .patfile__actions {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 720px) {
+  .patfile__hero {
+    gap: 14px;
+  }
+
+  .patfile__kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .kpi:first-child {
+    border-top: 0;
+  }
+
+  .patfile__summary {
+    grid-template-columns: 1fr;
+  }
+}

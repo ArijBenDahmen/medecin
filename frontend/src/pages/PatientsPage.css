@@ -1,0 +1,131 @@
+/* ================================================================== */
+/*  Écran — Fichier patients                                           */
+/* ================================================================== */
+
+/* --- Bandeau de synthèse (hairlines) --- */
+.patients__stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 22px;
+}
+
+.pstat {
+  padding: 22px 26px;
+  border-left: 1px solid var(--line);
+}
+
+.pstat:first-child {
+  border-left: 0;
+}
+
+.pstat__v {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.pstat__v--coral {
+  color: var(--coral);
+}
+
+.pstat__v small {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.pstat__l {
+  display: block;
+  margin-top: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* --- Barre d'outils --- */
+.patients__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.patients__toolbar .search {
+  flex: 0 1 360px;
+}
+
+/* --- Tableau --- */
+.patients__tablecard {
+  padding: 12px 12px 6px;
+}
+
+.patients__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.patients__name {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: left;
+  transition: color 0.15s;
+}
+
+.patients__name:hover {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* --- Responsive --- */
+@media (max-width: 1120px) {
+  .patients__stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pstat {
+    border-top: 1px solid var(--line);
+  }
+
+  .pstat:nth-child(-n + 2) {
+    border-top: 0;
+  }
+
+  .pstat:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .patients__toolbar .search {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 720px) {
+  .patients__stats {
+    grid-template-columns: 1fr;
+  }
+
+  .pstat {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .pstat:first-child {
+    border-top: 0;
+  }
+}

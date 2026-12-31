@@ -1,0 +1,216 @@
+/* ================================================================== */
+/*  Écran — Paramètres                                                 */
+/*  Shell deux colonnes : navigation interne + contenu                 */
+/* ================================================================== */
+
+.settings {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 34px;
+  align-items: start;
+}
+
+/* --- Navigation interne --- */
+.settings__nav {
+  position: sticky;
+  top: 92px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px;
+  background: var(--soft);
+  border-radius: var(--radius-lg);
+}
+
+.settings__nav-item {
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 11px 15px;
+  border-radius: var(--radius-sm);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.settings__nav-item:hover {
+  color: var(--ink);
+  background: #fff;
+}
+
+.settings__nav-item--active {
+  background: #fff;
+  color: var(--blue);
+  box-shadow: var(--shadow-sm);
+}
+
+/* --- Colonne de contenu --- */
+.settings__content {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+/* --- Formulaire cabinet --- */
+.settings__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 20px;
+}
+
+.settings__grid .span-2 {
+  grid-column: span 2;
+}
+
+.settings__grid input[readonly] {
+  background: var(--soft);
+  color: var(--muted);
+  cursor: default;
+}
+
+.settings__foot {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+/* --- Textes d'appoint --- */
+.settings__hint {
+  margin: 18px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.settings__delay {
+  margin-top: 20px;
+  max-width: 320px;
+}
+
+.settings__note {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  max-width: 460px;
+}
+
+.settings__sub {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.settings__modal-text {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+/* --- Sauvegarde & données --- */
+.settings__data-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+}
+
+.settings__danger {
+  padding: 22px 24px;
+  border-radius: var(--radius);
+  background: var(--coral-50);
+  border: 1px solid rgba(255, 90, 69, 0.22);
+}
+
+.settings__danger .settings__sub {
+  color: var(--coral-700);
+}
+
+.settings__danger p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* --- Journal d'activité --- */
+.settings__logs {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings__log {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings__log:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.settings__log-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--soft-2);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.settings__log-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings__log-action {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.settings__log-meta {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* --- Tablette : une colonne + nav horizontale --- */
+@media (max-width: 1000px) {
+  .settings {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .settings__nav {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 10px;
+  }
+
+  .settings__nav-item {
+    white-space: nowrap;
+  }
+}
+
+/* --- Mobile --- */
+@media (max-width: 720px) {
+  .settings__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .settings__grid .span-2 {
+    grid-column: span 1;
+  }
+
+  .settings__data-grid {
+    grid-template-columns: 1fr;
+  }
+}

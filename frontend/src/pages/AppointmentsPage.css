@@ -1,0 +1,542 @@
+/* ================================================================== */
+/*  Écran 3 — Rendez-vous                                             */
+/* ================================================================== */
+
+.appt__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 30px;
+}
+
+.appt__head .display {
+  margin: 12px 0 0;
+}
+
+.appt__sub {
+  margin: 16px 0 0;
+  font-size: 16px;
+  max-width: 540px;
+}
+
+.appt__head-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.appt__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 22px;
+  align-items: start;
+}
+
+/* --- Calendrier --- */
+.calendar {
+  padding: 28px;
+}
+
+.calendar__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.calendar__nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.calendar__date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 210px;
+  justify-content: center;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.calendar__date svg {
+  color: var(--blue);
+}
+
+/* --- Bandeau de jours --- */
+.daychips {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 22px;
+  scrollbar-width: none;
+}
+
+.daychips::-webkit-scrollbar {
+  display: none;
+}
+
+.daychip {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 92px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: var(--soft);
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.daychip:hover {
+  background: var(--soft-2);
+}
+
+.daychip__label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.daychip__sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.daychip__count {
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.daychip__count--empty {
+  color: var(--lime-600);
+}
+
+.daychip--active {
+  background: #fff;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(47, 91, 255, 0.12);
+}
+
+/* --- Ligne du temps (vue jour) --- */
+.apptline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.apptline__row {
+  display: flex;
+  gap: 16px;
+}
+
+.apptline__time {
+  width: 52px;
+  flex-shrink: 0;
+  padding-top: 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.apptline__card {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  text-align: left;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.apptline__card:hover {
+  transform: translateY(-1px);
+  box-shadow: inset 0 0 0 1px var(--blue-100), var(--shadow-sm);
+}
+
+.apptline__chev {
+  display: grid;
+  place-items: center;
+  color: var(--faint);
+  flex-shrink: 0;
+}
+
+.apptline__card--done {
+  background: var(--soft);
+  opacity: 0.82;
+}
+
+.apptline__card--waiting {
+  box-shadow: inset 0 0 0 1.5px var(--blue-100);
+}
+
+.apptline__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.apptline__name {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.apptline__meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* --- Vue semaine --- */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.week__col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 260px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+}
+
+.week__col--today {
+  background: var(--blue-50);
+  box-shadow: inset 0 0 0 1.5px var(--blue);
+}
+
+.week__head {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.week__day {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.week__date {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.week__count {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.week__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.week__slot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 9px 11px;
+  border: none;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  transition: transform 0.14s, box-shadow 0.14s;
+}
+
+.week__slot:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+
+.week__slot--today {
+  background: var(--blue);
+}
+
+.week__slot-time {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.week__slot-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.week__slot--today .week__slot-time {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.week__slot--today .week__slot-name {
+  color: #fff;
+}
+
+.week__empty {
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+/* --- Panneau de réservation --- */
+.booking {
+  position: sticky;
+  top: 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+}
+
+.booking__when {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.seg--full {
+  display: flex;
+  width: 100%;
+}
+
+.seg--full .seg__btn {
+  flex: 1;
+}
+
+.booking__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--blue-50);
+}
+
+.booking__summary-day {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--blue-700);
+}
+
+.booking__summary-line {
+  font-size: 13px;
+  color: var(--blue-700);
+  opacity: 0.82;
+}
+
+/* --- Détail d'un rendez-vous --- */
+.apptdetail__who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.apptdetail__sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.apptdetail__tabs {
+  margin-bottom: 22px;
+}
+
+.apptdetail__alert {
+  margin-bottom: 18px;
+}
+
+.apptdetail__body {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal__grid.apptdetail__body {
+  display: grid;
+}
+
+.apptdetail__link {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.apptdetail__h {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 4px 0 12px;
+}
+
+.apptdetail__h + .apptdetail__h,
+.histline + .apptdetail__h,
+.histcons + .apptdetail__h {
+  margin-top: 26px;
+}
+
+.apptdetail__none {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.apptdetail__foot {
+  justify-content: space-between;
+}
+
+/* --- Historique : rendez-vous --- */
+.histline {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.histline__row {
+  display: grid;
+  grid-template-columns: 120px 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+  text-align: left;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.histline__row:hover {
+  background: var(--soft-2);
+  box-shadow: inset 0 0 0 1px var(--blue-100);
+}
+
+.histline__date {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.histline__motif {
+  font-size: 13.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Historique : consultations --- */
+.histcons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.histcons__card {
+  padding: 16px 18px;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+.histcons__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.histcons__date {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.histcons__diag {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--blue-700);
+  margin: 0 0 6px;
+}
+
+.histcons__notes {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.histcons__actes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* --- Tablette --- */
+@media (max-width: 1120px) {
+  .appt__head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .appt__head-actions {
+    justify-content: flex-start;
+  }
+
+  .appt__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .booking {
+    position: static;
+  }
+
+  .week {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .calendar,
+  .booking {
+    padding: 20px;
+  }
+
+  .week {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

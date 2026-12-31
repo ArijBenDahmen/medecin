@@ -1,0 +1,175 @@
+/* ================================================================== */
+/*  Champ d'heure — saisie libre hh:mm + sélecteur                     */
+/* ================================================================== */
+
+.timefield {
+  position: relative;
+}
+
+.timefield__control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.timefield__input {
+  padding-right: 46px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timefield__btn {
+  position: absolute;
+  right: 6px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.timefield__btn:hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.timefield__btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* --- Popover --- */
+.timefield__pop {
+  position: fixed;
+  z-index: 200;
+  width: 276px;
+  padding: 16px;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--line);
+  animation: timefield-pop 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+@keyframes timefield-pop {
+  from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.timefield__steppers {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.timefield__step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.timefield__num {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.timefield__unit {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.timefield__colon {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--faint);
+  line-height: 1;
+  padding-top: 4px;
+}
+
+.timefield__chev {
+  width: 40px;
+  height: 22px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2);
+  display: grid;
+  place-items: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.timefield__chev:hover {
+  background: var(--soft);
+  color: var(--blue);
+}
+
+.timefield__chev--up {
+  transform: rotate(180deg);
+}
+
+.timefield__quick {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.timefield__chip {
+  padding: 8px 0;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.14s, background 0.14s, color 0.14s;
+}
+
+.timefield__chip:hover {
+  border-color: var(--blue-100);
+  background: var(--soft);
+}
+
+.timefield__chip--active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.timefield__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.timefield__link {
+  border: none;
+  background: transparent;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.timefield__link:hover {
+  background: var(--blue-50);
+}
