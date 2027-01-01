@@ -98,10 +98,6 @@ export default function AppointmentsPage() {
   const app = useApp()
   const navigate = useNavigate()
 
-  /* Le secrétariat ne crée pas de consultation : uniquement le dossier patient. */
-  const role = app.session?.role
-  const canConsult = !role || role === 'Médecin' || role === 'Assistant'
-
   const [view, setView] = useState<'day' | 'week'>('day')
   const [cursor, setCursor] = useState(TODAY)
 
@@ -588,19 +584,8 @@ export default function AppointmentsPage() {
                 </div>
 
                 <div className="apptdetail__link">
-                  {canConsult && (
-                    <button
-                      className="btn btn--primary btn--sm"
-                      onClick={() =>
-                        navigate(`/consultations?patient=${selectedAppt.patientId}&appt=${selectedAppt.id}`)
-                      }
-                    >
-                      <Icon path={ICONS.stethoscope} size={16} />
-                      Ouvrir la consultation
-                    </button>
-                  )}
                   <button
-                    className={'btn btn--sm ' + (canConsult ? 'btn--soft' : 'btn--primary')}
+                    className="btn btn--primary btn--sm"
                     onClick={() => navigate(`/patients/${selectedAppt.patientId}`)}
                   >
                     <Icon path={ICONS.folder} size={16} />

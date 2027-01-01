@@ -55,7 +55,10 @@ export const ICONS = {
   inbox: 'M4 13h4l1.5 3h5L16 13h4M4 13l2-8h12l2 8v6H4z',
   building: 'M5 21V4h9v17M14 9h5v12M8 8h3M8 12h3M8 16h3',
   image: 'M4 5h16v14H4zM4 15.5 9 10.5l4 4M13.5 12.5 16 10l4 4M8.5 9.2a1.3 1.3 0 1 0 0-.01',
-  video: 'M4 6h11v12H4zM15 10l5-3v10l-5-3z'
+  video: 'M4 6h11v12H4zM15 10l5-3v10l-5-3z',
+  mic: 'M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3ZM6.5 11.5a5.5 5.5 0 0 0 11 0M12 18v3M9.5 21h5',
+  stop: 'M7 7h10v10H7z',
+  play: 'M8 5v14l11-7z'
 } as const
 
 export type IconName = keyof typeof ICONS

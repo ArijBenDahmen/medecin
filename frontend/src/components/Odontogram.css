@@ -1,0 +1,164 @@
+/* ================================================================== */
+/*  Odontogramme — schéma dentaire (notation FDI)                     */
+/* ================================================================== */
+
+.odonto {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.odonto__arch {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  overflow-x: auto;
+  padding: 4px 2px 6px;
+}
+
+.odonto__tooth {
+  width: 46px;
+  height: 54px;
+  flex: 0 0 auto;
+  border: 1px solid var(--line-2);
+  border-radius: 13px 13px 17px 17px;
+  background: #fff;
+  color: var(--ink-2);
+  display: grid;
+  place-items: center;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s, background 0.12s;
+}
+
+.odonto__tooth:hover {
+  transform: translateY(-2px);
+  border-color: #c8cfdb;
+  box-shadow: var(--shadow-sm);
+}
+
+.odonto__tooth--sel {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(47, 91, 255, 0.16);
+}
+
+.odonto__tooth--caries {
+  background: var(--coral-50);
+  border-color: var(--coral);
+  color: var(--coral-700);
+}
+
+.odonto__tooth--filled {
+  background: var(--lime-50);
+  border-color: var(--lime-600);
+  color: #4c7a10;
+}
+
+.odonto__tooth--crown {
+  background: var(--blue-50);
+  border-color: var(--blue);
+  color: var(--blue-700);
+}
+
+.odonto__tooth--missing {
+  background: var(--soft-2);
+  border-style: dashed;
+  color: var(--faint);
+}
+
+.odonto__tooth--missing .odonto__num {
+  text-decoration: line-through;
+}
+
+.odonto__tooth--implant {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.odonto__num {
+  pointer-events: none;
+}
+
+.odonto__palette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 12px;
+  background: var(--soft);
+  border-radius: var(--radius-sm);
+}
+
+.odonto__hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.odonto__sel {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.odonto__state {
+  border: 1px solid var(--line-2);
+  background: #fff;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: border-color 0.15s, box-shadow 0.15s, color 0.15s;
+}
+
+.odonto__state:hover {
+  border-color: #c8cfdb;
+}
+
+.odonto__state.is-on {
+  border-color: var(--blue);
+  color: var(--blue-700);
+  box-shadow: 0 0 0 3px rgba(47, 91, 255, 0.14);
+}
+
+.odonto__state--caries.is-on {
+  border-color: var(--coral);
+  color: var(--coral-700);
+  box-shadow: 0 0 0 3px rgba(255, 90, 69, 0.16);
+}
+
+.odonto__state--filled.is-on {
+  border-color: var(--lime-600);
+  color: #4c7a10;
+  box-shadow: 0 0 0 3px rgba(168, 226, 75, 0.24);
+}
+
+.odonto__state--missing.is-on {
+  border-color: var(--muted);
+  color: var(--muted);
+  box-shadow: 0 0 0 3px rgba(92, 101, 114, 0.14);
+}
+
+.odonto__state--implant.is-on {
+  border-color: var(--ink);
+  color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(10, 10, 11, 0.12);
+}
+
+@media (max-width: 640px) {
+  .odonto__tooth {
+    width: 38px;
+    height: 46px;
+    font-size: 11px;
+    border-radius: 11px 11px 14px 14px;
+  }
+}

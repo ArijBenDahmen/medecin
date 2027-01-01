@@ -19,7 +19,7 @@ const SECTIONS = [
 const ROLE_TAG: Record<StaffUser['role'], string> = {
   Médecin: 'tag--blue',
   Secrétaire: 'tag--neutral',
-  Assistant: 'tag--lime'
+  'Aide-médecin': 'tag--lime'
 }
 
 type CabinetForm = Cabinet
@@ -88,6 +88,7 @@ export default function ParametresPage() {
   const [addOpen, setAddOpen] = useState(false)
   const [uName, setUName] = useState('')
   const [uEmail, setUEmail] = useState('')
+  const [uPassword, setUPassword] = useState('')
   const [uRole, setURole] = useState<StaffUser['role']>('Secrétaire')
   const [uError, setUError] = useState('')
 
@@ -121,17 +122,27 @@ export default function ParametresPage() {
   const openAdd = () => {
     setUName('')
     setUEmail('')
+    setUPassword('')
     setURole('Secrétaire')
     setUError('')
     setAddOpen(true)
   }
 
   const addUser = () => {
-    if (!uName.trim() || !uEmail.trim()) {
+    const email = uEmail.trim()
+    if (!uName.trim() || !email) {
       setUError('Veuillez renseigner le nom et l’adresse e-mail.')
       return
     }
-    app.addStaff({ name: uName.trim(), email: uEmail.trim(), role: uRole })
+    if (!uPassword.trim()) {
+      setUError('Définissez un mot de passe : c’est celui du compte du membre.')
+      return
+    }
+    if (app.staff.some((u) => u.email.trim().toLowerCase() === email.toLowerCase())) {
+      setUError('Un compte utilise déjà cette adresse e-mail.')
+      return
+    }
+    app.addStaff({ name: uName.trim(), email, password: uPassword, role: uRole })
     setAddOpen(false)
   }
 
@@ -285,8 +296,9 @@ export default function ParametresPage() {
                 <p className="eyebrow eyebrow--blue">Équipe</p>
                 <h3 className="h3">Utilisateurs & rôles</h3>
                 <p className="muted settings__note">
-                  Attribuez un rôle à chaque membre : il se connectera ensuite avec son nom et ce rôle,
-                  dans l'onglet « Membre de l'équipe » de la page de connexion.
+                  Chaque membre a son propre compte : un e-mail, un mot de passe et un rôle. Il se
+                  connecte ensuite avec ses identifiants, dans l'onglet « Membre de l'équipe » de la
+                  page de connexion.
                 </p>
               </div>
               <button className="btn btn--primary btn--sm" onClick={openAdd}>
@@ -340,7 +352,9 @@ export default function ParametresPage() {
             )}
 
             <p className="muted settings__hint">
-              Le médecin a un accès complet. La secrétaire gère les patients, les rendez-vous et les paiements.
+              Le praticien est enregistré automatiquement comme compte « Médecin » à la création du
+              cabinet. Le médecin et l'aide-médecin ont le même accès complet ; la secrétaire gère les
+              patients, les rendez-vous et les paiements.
             </p>
           </section>
 
@@ -537,6 +551,17 @@ export default function ParametresPage() {
               <label className="field span-2">
                 <span className="label">Adresse e-mail</span>
                 <input className="input" type="email" value={uEmail} onChange={(e) => setUEmail(e.target.value)} placeholder="prenom.nom@cabinet.tn" />
+              </label>
+
+              <label className="field span-2">
+                <span className="label">Mot de passe du compte</span>
+                <input
+                  className="input"
+                  type="text"
+                  value={uPassword}
+                  onChange={(e) => setUPassword(e.target.value)}
+                  placeholder="Le membre s'en servira pour se connecter"
+                />
               </label>
 
               <label className="field span-2">

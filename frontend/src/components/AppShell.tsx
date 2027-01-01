@@ -1,71 +1,59 @@
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ICONS, Icon } from './Icon'
-import { initialsOf, useApp } from '../store/AppStore'
+import { useApp } from '../store/AppStore'
 import type { StaffUser } from '../store/AppStore'
+import { useT } from '../i18n'
 import './AppShell.css'
 
-/* Chaque page indique les rôles autorisés. Sans restriction = tout le monde.
-   Le rôle provient de l'équipe du cabinet (Paramètres → Utilisateurs & rôles). */
-type NavItem = { label: string; to: string; roles?: StaffUser['role'][] }
+/* Menu principal, identique pour tous les rôles (Tableau de bord,
+   Rendez-vous, Patients). Les paramètres restent accessibles au médecin
+   depuis la pastille du rôle, en haut à droite. */
+type NavItem = { key: string; to: string; roles?: StaffUser['role'][] }
 
 const NAV: NavItem[] = [
-  { label: 'Tableau de bord', to: '/' },
-  { label: 'Rendez-vous', to: '/rendez-vous' },
-  { label: 'Patients', to: '/patients' },
-  { label: 'Consultations', to: '/consultations', roles: ['Médecin', 'Assistant'] },
-  { label: 'Facturation', to: '/facturation' },
-  { label: 'Documents', to: '/documents', roles: ['Médecin', 'Assistant'] },
-  { label: 'Paramètres', to: '/parametres', roles: ['Médecin'] }
+  { key: 'nav.dashboard', to: '/' },
+  { key: 'nav.appointments', to: '/rendez-vous' },
+  { key: 'nav.patients', to: '/patients' }
 ]
 
 export default function AppShell() {
   const app = useApp()
+  const t = useT()
   const navigate = useNavigate()
   const location = useLocation()
 
-  /* Identité issue de la connexion */
-  const name = app.session?.name ?? 'Utilisateur'
   const role = app.session?.role
-  const parts = name.replace(/^(dr|dre|prof)\.?\s+/i, '').split(/\s+/).filter(Boolean)
-  const initials =
-    parts.length > 1 ? initialsOf(parts[0], parts[parts.length - 1]) : name.slice(0, 2).toUpperCase()
+  const brand = app.cabinet.nom.trim() || 'Cabinet Santé'
+  const canManage = role === 'Médecin'
 
-  const nav = NAV.filter((item) => !item.roles || !role || item.roles.includes(role))
+  /* La couleur d'accent suit le rôle connecté. */
+  const accent =
+    role === 'Secrétaire'
+      ? 'shell--secretaire'
+      : role === 'Aide-médecin'
+        ? 'shell--aide'
+        : 'shell--medecin'
 
   const signOut = () => {
     app.logout()
     navigate('/login')
   }
 
-  /* Un rôle sans accès est renvoyé vers le tableau de bord. */
-  const current = NAV.find((item) => item.to === location.pathname)
-  if (role && current?.roles && !current.roles.includes(role)) {
+  /* Les paramètres sont réservés au médecin. */
+  if (role && location.pathname === '/parametres' && !canManage) {
     return <Navigate to="/" replace />
   }
 
-  const brand = app.cabinet.nom.trim()
-
   return (
-    <div className="shell">
+    <div className={'shell ' + accent}>
       <div className="pillbar">
         <div className="pillbar__inner">
-          <NavLink to="/" className="pillbar__brand" aria-label={`${brand || 'Cabinet Santé'} — accueil`}>
-            <span className="pillbar__logo">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-              </svg>
-            </span>
-            {brand ? (
-              <span className="pillbar__wordmark">{brand}</span>
-            ) : (
-              <span className="pillbar__wordmark">
-                Cabinet<em>Santé</em>
-              </span>
-            )}
+          <NavLink to="/" className="pillbar__brand">
+            {brand}
           </NavLink>
 
           <nav className="pillbar__nav">
-            {nav.map((item) => (
+            {NAV.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -74,19 +62,51 @@ export default function AppShell() {
                   'pillbar__link' + (isActive ? ' pillbar__link--active' : '')
                 }
               >
-                {item.label}
+                {t(item.key)}
               </NavLink>
             ))}
           </nav>
 
           <div className="pillbar__right">
-            <span className="pillbar__role" title={name}>
-              {role ?? 'Médecin'}
-            </span>
-            <span className="avatar avatar--sm avatar--blue" title={name}>
-              {initials}
-            </span>
-            <button className="pillbar__signout" onClick={signOut} aria-label="Se déconnecter" title="Se déconnecter">
+            <div className="pillbar__account">
+              <button
+                type="button"
+                className={'pillbar__lang-btn' + (app.lang === 'fr' ? ' is-on' : '')}
+                onClick={() => app.setLang('fr')}
+                aria-pressed={app.lang === 'fr'}
+              >
+                FR
+              </button>
+              <span className="pillbar__sep">/</span>
+              <button
+                type="button"
+                className={'pillbar__lang-btn' + (app.lang === 'en' ? ' is-on' : '')}
+                onClick={() => app.setLang('en')}
+                aria-pressed={app.lang === 'en'}
+              >
+                EN
+              </button>
+              <span className="pillbar__sep">·</span>
+              {canManage ? (
+                <button
+                  type="button"
+                  className="pillbar__role pillbar__role--link"
+                  onClick={() => navigate('/parametres')}
+                  title={t('nav.settings')}
+                >
+                  {role}
+                </button>
+              ) : (
+                <span className="pillbar__role">{role ?? 'Médecin'}</span>
+              )}
+            </div>
+
+            <button
+              className="pillbar__signout"
+              onClick={signOut}
+              aria-label={t('shell.logout')}
+              title={t('shell.logout')}
+            >
               <Icon path={ICONS.logout} size={17} />
             </button>
           </div>

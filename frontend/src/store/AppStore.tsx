@@ -6,6 +6,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ICONS, Icon } from '../components/Icon'
+import { translate } from '../i18n'
 
 /* ------------------------------------------------------------------ */
 /* Types                                                              */
@@ -46,10 +47,12 @@ export type Appointment = {
 
 export type Vitals = { tension: string; poids: string; temp: string; pouls: string }
 
-/* Média (photo ou vidéo) rattaché à une note de consultation. */
-export type MediaKind = 'image' | 'video'
+/* Média rattaché à une visite : photo, vidéo, note vocale ou fichier. */
+export type MediaKind = 'image' | 'video' | 'audio' | 'file'
 export type MediaItem = { id: string; kind: MediaKind; url: string; name: string }
 
+/* Une visite du dossier patient : notes écrites, médias, odontogramme,
+   tarif et état du règlement. Chaque visite garde le nom de son auteur. */
 export type Consultation = {
   id: string
   patientId: string
@@ -60,6 +63,11 @@ export type Consultation = {
   vitals: Vitals
   actes: string[]
   media: MediaItem[]
+  price: number
+  paid: boolean
+  author: string
+  odontogram: Record<string, string>
+  updatedAt?: string
 }
 
 export type InvoiceItem = { id: string; label: string; qty: number; price: number }
@@ -91,7 +99,22 @@ export type DocumentItem = {
 
 export type LogEntry = { id: string; date: string; who: string; action: string }
 
-export type StaffUser = { id: string; name: string; email: string; role: 'Médecin' | 'Secrétaire' | 'Assistant' }
+/* Rôles du cabinet. Le médecin et l'aide-médecin ont les mêmes droits ;
+   la secrétaire gère les coordonnées, les rendez-vous et les paiements. */
+export type StaffRole = 'Médecin' | 'Aide-médecin' | 'Secrétaire'
+
+export type StaffUser = {
+  id: string
+  name: string
+  email: string
+  /* Chaque membre possède son propre mot de passe : c'est son compte à lui,
+     à l'intérieur du cabinet. */
+  password: string
+  role: StaffRole
+}
+
+/* Langue de l'interface. */
+export type Lang = 'fr' | 'en'
 
 export type Toast = { id: number; title: string; text: string; tone: 'success' | 'error' }
 
@@ -110,7 +133,7 @@ export type Cabinet = {
   horaires: string
 }
 
-export const ROLES: StaffUser['role'][] = ['Médecin', 'Secrétaire', 'Assistant']
+export const ROLES: StaffRole[] = ['Médecin', 'Aide-médecin', 'Secrétaire']
 
 /* ------------------------------------------------------------------ */
 /* Utilitaires                                                        */
@@ -223,11 +246,17 @@ type AppState = {
   toasts: Toast[]
   session: Session | null
   cabinet: Cabinet
+  lang: Lang
 
-  /* Connexion au cabinet : les données saisies deviennent le profil du cabinet. */
-  loginCabinet: (data: Cabinet) => void
-  /* Connexion d'un membre de l'équipe : il entre avec le rôle qui lui a été donné. */
-  loginMember: (name: string, role: StaffUser['role']) => void
+  /* Langue de l'interface (FR / EN). */
+  setLang: (lang: Lang) => void
+
+  /* Connexion au cabinet : les données saisies deviennent le profil du cabinet
+     et créent le compte « Médecin » du praticien. */
+  loginCabinet: (data: Cabinet, password: string) => void
+  /* Connexion d'un membre avec son propre e-mail et son mot de passe.
+     Renvoie faux si les identifiants ne correspondent à aucun compte. */
+  loginMember: (email: string, password: string) => boolean
   logout: () => void
   saveCabinet: (data: Cabinet) => void
 
@@ -248,6 +277,9 @@ type AppState = {
   removeAppointment: (id: string) => void
 
   addConsultation: (data: Omit<Consultation, 'id'>) => Consultation
+  updateConsultation: (id: string, patch: Partial<Consultation>) => void
+  removeConsultation: (id: string) => void
+  setConsultationPaid: (id: string, paid: boolean) => void
 
   addInvoice: (data: Omit<Invoice, 'id' | 'number'>) => Invoice
   addPayment: (id: string, amount: number, method: string) => void
@@ -278,6 +310,7 @@ type Persisted = {
   staff: StaffUser[]
   session: Session | null
   cabinet: Cabinet
+  lang: Lang
 }
 
 /* Profil du cabinet vide (complété à la connexion puis dans les paramètres). */
@@ -305,7 +338,8 @@ function emptyState(): Persisted {
     logs: [],
     staff: [],
     session: null,
-    cabinet: emptyCabinet()
+    cabinet: emptyCabinet(),
+    lang: 'fr'
   }
 }
 
@@ -316,8 +350,21 @@ function loadState(): Persisted {
       const parsed = JSON.parse(raw) as Partial<Persisted>
       if (parsed && Array.isArray(parsed.patients)) {
         const merged = { ...emptyState(), ...parsed }
-        /* Les consultations enregistrées avant l'ajout des médias n'ont pas le champ. */
-        merged.consultations = (merged.consultations ?? []).map((c) => ({ ...c, media: c.media ?? [] }))
+        /* Les visites enregistrées avant l'ajout des médias, du tarif,
+           du règlement ou de l'odontogramme n'ont pas ces champs. */
+        merged.consultations = (merged.consultations ?? []).map((c) => {
+          const v = c as Partial<Consultation>
+          return {
+            ...c,
+            media: v.media ?? [],
+            price: v.price ?? 0,
+            paid: v.paid ?? false,
+            author: v.author ?? '',
+            odontogram: v.odontogram ?? {}
+          }
+        })
+        /* Les comptes créés avant l'ajout des mots de passe n'en ont pas. */
+        merged.staff = (merged.staff ?? []).map((u) => ({ ...u, password: u.password ?? '' }))
         return merged
       }
     }
@@ -386,24 +433,43 @@ export function AppProvider({ children }: { children: ReactNode }) {
       patientById,
       patientName,
 
-      loginCabinet: (data) => {
-        setState((s) => ({
-          ...s,
-          /* Les données saisies à la connexion deviennent le profil du cabinet. */
-          cabinet: { ...data },
-          session: {
-            name: data.praticien.trim() || data.nom.trim() || 'Cabinet',
-            role: 'Médecin',
-            specialty: data.specialite
+      setLang: (lang) => setState((s) => ({ ...s, lang })),
+
+      loginCabinet: (data, password) => {
+        setState((s) => {
+          const name = data.praticien.trim() || data.nom.trim() || 'Cabinet'
+          const email = data.email.trim()
+          /* Le praticien devient le premier compte de l'équipe (rôle Médecin) :
+             il pourra ensuite créer les comptes de l'aide-médecin et de la
+             secrétaire depuis les paramètres. */
+          const existing = s.staff.find(
+            (u) => u.role === 'Médecin' && (u.email === email || u.name === name)
+          )
+          const staff = existing
+            ? s.staff.map((u) => (u.id === existing.id ? { ...u, name, email, password } : u))
+            : [...s.staff, { id: uid('u'), name, email, password, role: 'Médecin' as const }]
+
+          return {
+            ...s,
+            /* Les données saisies à la connexion deviennent le profil du cabinet. */
+            cabinet: { ...data },
+            staff,
+            session: { name, role: 'Médecin', specialty: data.specialite }
           }
-        }))
+        })
       },
 
-      loginMember: (name, role) => {
+      loginMember: (email, password) => {
+        const wanted = email.trim().toLowerCase()
+        const user = state.staff.find(
+          (u) => u.email.trim().toLowerCase() === wanted && u.password === password
+        )
+        if (!user) return false
         setState((s) => ({
           ...s,
-          session: { name, role, specialty: s.cabinet.specialite }
+          session: { name: user.name, role: user.role, specialty: s.cabinet.specialite }
         }))
+        return true
       },
 
       logout: () => {
@@ -510,8 +576,52 @@ export function AppProvider({ children }: { children: ReactNode }) {
           patients: s.patients.map((p) => (p.id === data.patientId ? { ...p, lastVisit: data.date } : p)),
           logs: pushLog(s.logs, `Consultation enregistrée — ${patientName(data.patientId)}`)
         }))
-        notify('Consultation enregistrée', `Compte rendu ajouté au dossier de ${patientName(data.patientId)}.`)
+        notify(translate(state.lang, 'pf.visitSaved'), translate(state.lang, 'pf.visitSavedText'))
         return c
+      },
+
+      updateConsultation: (id, patch) => {
+        setState((s) => {
+          const target = s.consultations.find((c) => c.id === id)
+          const who = s.session?.name ?? 'Utilisateur'
+          return {
+            ...s,
+            consultations: s.consultations.map((c) =>
+              c.id === id
+                ? { ...c, ...patch, author: c.author || who, updatedAt: new Date().toISOString() }
+                : c
+            ),
+            logs: pushLog(
+              s.logs,
+              `Visite modifiée — ${target ? patientName(target.patientId) : ''} (${who})`
+            )
+          }
+        })
+        notify(translate(state.lang, 'pf.visitUpdated'), translate(state.lang, 'pf.visitUpdatedText'))
+      },
+
+      removeConsultation: (id) => {
+        setState((s) => {
+          const target = s.consultations.find((c) => c.id === id)
+          return {
+            ...s,
+            consultations: s.consultations.filter((c) => c.id !== id),
+            logs: pushLog(s.logs, `Visite supprimée — ${target ? patientName(target.patientId) : ''}`)
+          }
+        })
+        notify(translate(state.lang, 'pf.visitDeleted'), translate(state.lang, 'pf.visitDeletedText'), 'error')
+      },
+
+      setConsultationPaid: (id, paid) => {
+        setState((s) => ({
+          ...s,
+          consultations: s.consultations.map((c) => (c.id === id ? { ...c, paid } : c)),
+          logs: pushLog(s.logs, paid ? 'Visite marquée payée' : 'Visite marquée impayée')
+        }))
+        notify(
+          translate(state.lang, paid ? 'pf.visitPaid' : 'pf.visitUnpaid'),
+          translate(state.lang, paid ? 'pf.visitPaidText' : 'pf.visitUnpaidText')
+        )
       },
 
       addInvoice: (data) => {
@@ -578,7 +688,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       resetAll: () => {
         /* On conserve la session et le profil du cabinet : uniquement les
            données médicales et administratives sont effacées. */
-        setState((s) => ({ ...emptyState(), session: s.session, cabinet: s.cabinet }))
+        setState((s) => ({ ...emptyState(), session: s.session, cabinet: s.cabinet, lang: s.lang }))
         notify('Données réinitialisées', 'Toutes les données ont été effacées.')
       }
     }

@@ -22,7 +22,10 @@ export default function LoginPage() {
   /* L'équipe du cabinet (Paramètres → Utilisateurs & rôles). */
   const team = app.staff
 
-  const [mode, setMode] = useState<Mode>('cabinet')
+  /* Le praticien crée le cabinet une première fois ; ensuite tout le monde
+     (lui compris) entre avec son propre e-mail et son mot de passe. */
+  const cabinetReady = Boolean(app.cabinet.nom.trim()) || team.length > 0
+  const [mode, setMode] = useState<Mode>(cabinetReady ? 'membre' : 'cabinet')
 
   /* Connexion cabinet : le formulaire EST le profil du cabinet. */
   const [cabinet, setCabinet] = useState<Cabinet>(() => ({ ...app.cabinet }))
@@ -31,9 +34,9 @@ export default function LoginPage() {
     if (error) setError('')
   }
 
-  /* Connexion membre : le rôle vient de l'équipe, il n'est jamais choisi à la main. */
-  const [memberName, setMemberName] = useState(() => team[0]?.name ?? '')
-  const memberRole = team.find((u) => u.name === memberName)?.role ?? 'Médecin'
+  /* Connexion membre : chacun entre son propre e-mail et son mot de passe.
+     Le rôle est déduit du compte, il n'est jamais choisi à la main. */
+  const [memberEmail, setMemberEmail] = useState('')
 
   const [motDePasse, setMotDePasse] = useState('')
   const [error, setError] = useState('')
@@ -55,22 +58,35 @@ export default function LoginPage() {
         setError('Le nom du cabinet et le praticien sont obligatoires.')
         return
       }
-    } else if (!memberName) {
-      setError("Aucun membre de l'équipe sélectionné.")
+      if (!cabinet.email.trim()) {
+        setError("L'e-mail du cabinet sert d'identifiant au praticien : il est obligatoire.")
+        return
+      }
+      if (!motDePasse) {
+        setError('Choisissez le mot de passe de votre compte praticien.')
+        return
+      }
+
+      setError('')
+      setLoading(true)
+      app.loginCabinet({ ...cabinet }, motDePasse)
+      window.setTimeout(() => navigate('/'), 700)
       return
     }
 
-    if (!motDePasse) {
-      setError('Mot de passe manquant. Veuillez réessayer.')
+    if (!memberEmail.trim() || !motDePasse) {
+      setError('Saisissez votre e-mail et votre mot de passe.')
+      return
+    }
+
+    const ok = app.loginMember(memberEmail, motDePasse)
+    if (!ok) {
+      setError('E-mail ou mot de passe incorrect. Demandez au praticien de vérifier votre compte.')
       return
     }
 
     setError('')
     setLoading(true)
-
-    if (mode === 'cabinet') app.loginCabinet({ ...cabinet })
-    else app.loginMember(memberName, memberRole)
-
     window.setTimeout(() => navigate('/'), 700)
   }
 
@@ -106,48 +122,19 @@ export default function LoginPage() {
             Rendez-vous, dossiers patients, ordonnances et facturation en dinars — réunis dans une
             seule interface claire.
           </p>
-          <div className="login__cards">
-            <div className="login__glass">
-              <span className="login__glass-value">480,000</span>
-              <small>TND · recettes du jour</small>
-            </div>
-            <div className="login__glass">
-              <span className="login__glass-value">12</span>
-              <small>rendez-vous aujourd'hui</small>
-            </div>
-          </div>
         </div>
       </aside>
 
       {/* --- Formulaire --- */}
       <main className="login__panel">
         <form className="login__form" onSubmit={handleSubmit} noValidate>
-          <p className="eyebrow eyebrow--blue">Connexion</p>
-          <h1 className="login__title">{mode === 'cabinet' ? 'Votre cabinet.' : 'Votre équipe.'}</h1>
+          <p className="eyebrow eyebrow--blue">{mode === 'cabinet' ? 'Mise en route' : 'Connexion'}</p>
+          <h1 className="login__title">{mode === 'cabinet' ? 'Créer votre cabinet.' : 'Votre compte.'}</h1>
           <p className="muted login__intro">
             {mode === 'cabinet'
-              ? 'Renseignez le profil du cabinet : ces informations sont enregistrées dans vos paramètres.'
-              : "Connectez-vous avec le rôle qui vous a été attribué dans ce cabinet."}
+              ? "Le praticien crée le cabinet ici : il en devient le premier compte (Médecin). Il ajoute ensuite l'aide-médecin et la secrétaire, qui recevront chacun leur e-mail et leur mot de passe."
+              : 'Entrez votre e-mail et votre mot de passe : vous entrez dans le cabinet avec les droits de votre rôle.'}
           </p>
-
-          {team.length > 0 && (
-            <div className="seg login__seg">
-              <button
-                type="button"
-                className={'seg__btn' + (mode === 'cabinet' ? ' seg__btn--active' : '')}
-                onClick={() => switchMode('cabinet')}
-              >
-                Cabinet
-              </button>
-              <button
-                type="button"
-                className={'seg__btn' + (mode === 'membre' ? ' seg__btn--active' : '')}
-                onClick={() => switchMode('membre')}
-              >
-                Membre de l'équipe
-              </button>
-            </div>
-          )}
 
           {mode === 'cabinet' ? (
             <div className="login__grid">
@@ -198,7 +185,7 @@ export default function LoginPage() {
               </label>
 
               <label className="field">
-                <span className="label">Email</span>
+                <span className="label">E-mail · identifiant du praticien</span>
                 <input
                   className="input"
                   type="email"
@@ -237,30 +224,20 @@ export default function LoginPage() {
               </label>
             </div>
           ) : (
-            <>
-              <label className="field">
-                <span className="label">Utilisateur</span>
-                <select
-                  className="input"
-                  value={memberName}
-                  onChange={(e) => {
-                    setMemberName(e.target.value)
-                    if (error) setError('')
-                  }}
-                >
-                  {team.map((u) => (
-                    <option key={u.id} value={u.name}>
-                      {u.name} — {u.role}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="field">
-                <span className="label">Rôle</span>
-                <input className="input input--readonly" type="text" value={memberRole} readOnly />
-              </label>
-            </>
+            <label className="field">
+              <span className="label">E-mail</span>
+              <input
+                className="input"
+                type="email"
+                autoComplete="username"
+                placeholder="prenom.nom@cabinet.tn"
+                value={memberEmail}
+                onChange={(e) => {
+                  setMemberEmail(e.target.value)
+                  if (error) setError('')
+                }}
+              />
+            </label>
           )}
 
           <label className="field">
@@ -299,16 +276,32 @@ export default function LoginPage() {
           </div>
 
           <button type="submit" className="btn btn--primary btn--lg btn--block" disabled={loading}>
-            {loading ? 'Connexion…' : mode === 'cabinet' ? 'Accéder au cabinet' : 'Se connecter'}
+            {loading ? 'Connexion…' : mode === 'cabinet' ? 'Créer le cabinet' : 'Se connecter'}
           </button>
 
           <p className="login__hint">
-            Les rôles se définissent dans <strong>Paramètres → Utilisateurs &amp; rôles</strong>.
-            <span className="login__dot" />
-            <strong>Médecin</strong> · accès complet
+            <strong>Médecin / Aide-médecin</strong> · accès complet
             <span className="login__dot" />
             <strong>Secrétaire</strong> · patients, rendez-vous et paiements
           </p>
+
+          {mode === 'cabinet' ? (
+            team.length > 0 && (
+              <p className="login__switch">
+                Vous êtes un membre de l'équipe ?{' '}
+                <button type="button" className="login__switch-link" onClick={() => switchMode('membre')}>
+                  Se connecter avec son compte
+                </button>
+              </p>
+            )
+          ) : (
+            <p className="login__switch">
+              Vous ouvrez un cabinet ?{' '}
+              <button type="button" className="login__switch-link" onClick={() => switchMode('cabinet')}>
+                Créer le cabinet du praticien
+              </button>
+            </p>
+          )}
         </form>
       </main>
     </div>
