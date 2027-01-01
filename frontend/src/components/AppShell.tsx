@@ -5,15 +5,15 @@ import type { StaffUser } from '../store/AppStore'
 import { useT } from '../i18n'
 import './AppShell.css'
 
-/* Menu principal, identique pour tous les rôles (Tableau de bord,
-   Rendez-vous, Patients). Les paramètres restent accessibles au médecin
-   depuis la pastille du rôle, en haut à droite. */
+/* Menu principal : Tableau de bord, Rendez-vous et Patients pour tous les
+   rôles ; Paramètres réservé au médecin (création et réglages du cabinet). */
 type NavItem = { key: string; to: string; roles?: StaffUser['role'][] }
 
 const NAV: NavItem[] = [
   { key: 'nav.dashboard', to: '/' },
   { key: 'nav.appointments', to: '/rendez-vous' },
-  { key: 'nav.patients', to: '/patients' }
+  { key: 'nav.patients', to: '/patients' },
+  { key: 'nav.settings', to: '/parametres', roles: ['Médecin'] }
 ]
 
 export default function AppShell() {
@@ -44,6 +44,9 @@ export default function AppShell() {
     return <Navigate to="/" replace />
   }
 
+  /* Chaque entrée n'apparaît que pour les rôles autorisés. */
+  const items = NAV.filter((item) => !item.roles || (role && item.roles.includes(role)))
+
   return (
     <div className={'shell ' + accent}>
       <div className="pillbar">
@@ -53,7 +56,7 @@ export default function AppShell() {
           </NavLink>
 
           <nav className="pillbar__nav">
-            {NAV.map((item) => (
+            {items.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
